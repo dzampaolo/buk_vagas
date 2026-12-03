@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 # --- Configuração -----------------------------------------------------------
 STORE_ID = 2100          # Eleven Barbershop
 SERVICE_ID = 11092       # Corte degrade ou simples
-PROVIDER_ID = 36531       # Filipe Azevedo
+PROVIDER_ID = 2614       # Filipe Azevedo
 MONTHS = os.environ.get("MONTHS", "2026-12").split(",")   # ex: "2026-12,2027-01"
 BOOKING_URL = "https://buk.pt/eleven-barbershop"
 STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
