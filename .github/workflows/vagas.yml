@@ -1,35 +1,42 @@
 name: Verificar vagas BUK
 
+# O agendamento do GitHub é pouco fiável (pode saltar execuções).
+# Por isso cada execução fica ~5h30 a verificar de 3 em 3 minutos,
+# e o agendamento horário só serve para garantir que há sempre uma a correr.
 on:
   schedule:
-    - cron: "*/5 * * * *"   # a cada 5 min (o GitHub pode atrasar alguns minutos)
-  workflow_dispatch:        # permite correr à mão no separador Actions
+    - cron: "17 * * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
   group: vagas
-  cancel-in-progress: false
+  cancel-in-progress: false   # a nova espera que a anterior acabe
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar
+      - name: Verificar de 3 em 3 minutos
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MONTHS: "2026-12"
-        run: python3 check.py
-      - name: Guardar estado
         run: |
-          if ! git diff --quiet state.json 2>/dev/null || [ -n "$(git status --porcelain state.json)" ]; then
-            git config user.name "vagas-bot"
-            git config user.email "vagas-bot@users.noreply.github.com"
-            git add state.json
-            git commit -m "Atualizar vagas"
-            git push
-          fi
+          git config user.name "vagas-bot"
+          git config user.email "vagas-bot@users.noreply.github.com"
+          end=$(( $(date +%s) + 330*60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            date
+            python3 check.py || echo "falhou, tento outra vez daqui a pouco"
+            if [ -n "$(git status --porcelain state.json)" ]; then
+              git add state.json
+              git commit -q -m "Atualizar vagas"
+              git pull -q --rebase && git push -q || echo "push falhou"
+            fi
+            sleep 180
+          done
