@@ -1,0 +1,35 @@
+name: Verificar vagas BUK
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # a cada 5 min (o GitHub pode atrasar alguns minutos)
+  workflow_dispatch:        # permite correr à mão no separador Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vagas
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MONTHS: "2026-12"
+        run: python3 check.py
+      - name: Guardar estado
+        run: |
+          if ! git diff --quiet state.json 2>/dev/null || [ -n "$(git status --porcelain state.json)" ]; then
+            git config user.name "vagas-bot"
+            git config user.email "vagas-bot@users.noreply.github.com"
+            git add state.json
+            git commit -m "Atualizar vagas"
+            git push
+          fi
