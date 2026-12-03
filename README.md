@@ -1,4 +1,4 @@
-# Alerta de vagas – Eleven Barbershop (Filipe Azevedo)
+# Alerta de vagas – Eleven
 
 De 5 em 5 minutos, o GitHub Actions vê os horários livres para "Corte degrade ou simples"
 com o Filipe Azevedo em dezembro. Quando aparece uma vaga nova, recebes uma mensagem no Telegram.
